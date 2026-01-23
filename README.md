@@ -1,18 +1,6 @@
 README 
 
-Autores:  
 
-Manuel Anglada Reina 
-
-Gloria Álvarez Alegre 
-
-Andrés Méndez Hurtado 
-
-Pablo Rafael Pombero Hurtado 
-
-Lucía De los Santos Carrascal. 
-
- 
 
 ChipIpe es una herramienta especializada diseñada para el análisis de datos ChIP-seq en Arabidopsis thaliana. Este paquete incluye un script principal llamado chipipe.sh, que requiere una serie de parámetros especificados en un archivo .txt cada vez que se ejecuta. Un ejemplo de uso sería: 
 
