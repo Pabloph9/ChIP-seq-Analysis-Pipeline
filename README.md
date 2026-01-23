@@ -1,7 +1,6 @@
 README 
 
 
-
 ChipIpe es una herramienta especializada diseñada para el análisis de datos ChIP-seq en Arabidopsis thaliana. Este paquete incluye un script principal llamado chipipe.sh, que requiere una serie de parámetros especificados en un archivo .txt cada vez que se ejecuta. Un ejemplo de uso sería: 
 
 bash chipipe.sh <archivo_parametros>    →    bash chipipe.sh params_chipipe.txt 
