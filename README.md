@@ -1,92 +1,258 @@
-README 
+# ChipIpe – ChIP-seq Analysis Pipeline for *Arabidopsis thaliana*
 
+ChipIpe is a specialized bioinformatics pipeline designed for the analysis of ChIP-seq data in *Arabidopsis thaliana*. The package includes a main execution script (`chipipe.sh`) that runs the full analysis workflow based on a user-defined parameter file.
 
-ChipIpe es una herramienta especializada diseñada para el análisis de datos ChIP-seq en Arabidopsis thaliana. Este paquete incluye un script principal llamado chipipe.sh, que requiere una serie de parámetros especificados en un archivo .txt cada vez que se ejecuta. Un ejemplo de uso sería: 
+The pipeline performs quality control, genome alignment, peak calling, motif discovery, and functional enrichment analysis, providing a complete end-to-end solution for studying transcription factor binding and histone modifications.
 
-bash chipipe.sh <archivo_parametros>    →    bash chipipe.sh params_chipipe.txt 
+---
 
- 
+## Usage
 
-Dentro del archivo de ejemplo tarea2_definitiva/test/test_params.txt, se encuentran parámetros cruciales, como el directorio de instalación, el espacio de trabajo para los análisis, el nombre del experimento, el número de réplicas y las rutas hacia el genoma y las anotaciones del organismo en estudio. También se detallan las rutas hacia las muestras específicas de ChIP-seq y de control tipo Input. 
+The pipeline is executed by passing a parameter file to the main script:
 
-installation_directory: el directorio donde hemos instalado el paquete, en nuestro caso /home/bag2023_2/tarea2_definitiva 
+```bash
+bash chipipe.sh <parameter_file>
+```
 
-working_directory: el directorio donde deseamos ubicar el análisis, /home/bag2023_2/tarea2_definitiva 
+Example:
+```bash
+bash chipipe.sh params_chipipe.txt
+```
 
-experiment_name: el nombre de las carpetas y los resultados del análisis, prr5_test 
+A sample parameter file is provided in:
+```
+tarea2_definitiva/test/test_params.txt
+```
 
-number_replicas: el número de réplicas que tienes para las muestras de chip-input, en nuestro ejemplo 1. 
+---
 
-path_genome: la ruta necesaria para acceder al genoma del organismo con el que estamos trabajando, que en nuestro caso es Arabidopsis thaliana  /home/bag2023_2/chipmuestras/chromosome1.fa 
+## Parameter File Description
 
-path_annotation: la ruta para acceder a las anotaciones para el genoma del organismo con el que estamos trabajando /home/bag2023_2/chipmuestras/chromosome1.gtf 
+The parameter file defines all paths, experimental settings, and biological assumptions used by the pipeline.
 
-path_sample_chip_i: siendo i un número naural, esta es la ruta necesaria para acceder a los datos de ChIP-seq de la muestra número i /home/bag2023_2/chipmuestras/chip_prr5_chr1.fq. En el caso de tener archivos pareados, deberíamos escribir ambas rutas en la misma fila, separadas por espacio. 
+---
 
-path_sample_input_i: igual que en el caso anterior, es la ruta donde se encuentra los datos de entrada relacionados con la muestra i /home/bag2023_2/chipmuestras/input_prr5_chr1.fq.gz . 
+### Core Parameters
 
-universe_chromosomes: es el ID, o IDs si hay varios, del cromosoma del organismo que queremos utilizar como universo genético para el enriquecimiento de términos GO y KEGG. Si empleamos más de 1, debe separarse por comas y sin espacios En caso de querer usar todos los cromosomas disponibles, se escribe "all". En nuestro caso, es 1. 
+**installation_directory**  
+Path where the ChipIpe package is installed  
+Example:
+```
+/home/bag2023_2/tarea2_definitiva
+```
 
-type_of_peak: especifica la forma de los picos que estamos buscando. Para picos estrechos, el valor debe ser 1 (en el caso del análisis de unión de factores de transcripción) y 2 para picos anchos (usados para la modificación de histonas). En nuestro Script, está indicado el número 1 para probarlo con nuestro ejemplo de chIP-seq. 
+**working_directory**  
+Directory where the analysis output will be generated  
+Example:
+```
+/home/bag2023_2/tarea2_definitiva
+```
 
-single_or_paired: cuando tenemos una lectura de un solo extremo, este parámetro debe ser 1. Para lecturas pareadas, debes escribir 2. En nuestro caso, es 1. 
+**experiment_name**  
+Name used to label output folders and result files  
+Example:
+```
+prr5_test
+```
 
-tss_upstream: es el número de bases aguas arriba para definir la región del sitio de inicio de la transcripción (TSS). Indicamos 1000. 
+**number_replicas**  
+Number of biological replicates for ChIP/Input samples  
+Example:
+```
+1
+```
 
-tss_downstream: es el número de bases aguas abajo para definir la región del TSS. Este número debe ser positivo, ya que se considera más tarde en el código. Por ejemplo, para un análisis de la región TSS de 1000 bases aguas arriba y abajo (-1000, 1000), debemos escribir 1000 en ambos parámetros tss_upstream y tss_downstream. Indicamos de nuevo 1000.  
+---
 
- 
+### Reference Files
 
-Resumen de pasos de chipipe.sh: 
+**path_genome**  
+Path to the reference genome FASTA file  
+Example:
+```
+/home/bag2023_2/chipmuestras/chromosome1.fa
+```
 
-Carga de Parámetros. 
+**path_annotation**  
+Path to the genome annotation file (GTF format)  
+Example:
+```
+/home/bag2023_2/chipmuestras/chromosome1.gtf
+```
 
-Generación del Espacio de Trabajo. 
+---
 
-Creación del Índice del Genoma de Referencia. 
+### Sample Files
 
-Procesamiento de Muestras Individuales. 
+**path_sample_chip_i**  
+Path to the ChIP-seq FASTQ file for replicate *i*  
+Example:
+```
+/home/bag2023_2/chipmuestras/chip_prr5_chr1.fq
+```
 
- 
+If paired-end data are used, both file paths should be written on the same line, separated by a space.
 
-El último paso se realiza a través de un script auxiliar llamado sample_proc.sh. Este script, para cada réplica, lleva a cabo tareas como la carga de parámetros, el control de calidad de las muestras, el mapeo con el genoma de referencia, la conversión de SAM a BAM y de BAM a BAM.BAI ordenados y la llamada de picos. 
+**path_sample_input_i**  
+Path to the corresponding Input control FASTQ file for replicate *i*  
+Example:
+```
+/home/bag2023_2/chipmuestras/input_prr5_chr1.fq.gz
+```
 
-Una vez procesadas todas las réplicas, se llevan a cabo otros pasos en un tercer script denominado peak_call.sh. Se realiza la intersección de los resultados de todas las réplicas y se identifican los motivos, siendo esta tarea realizada con HOMER. Los parámetros de HOMER pueden ajustarse según nuestras preferencias.  
+---
 
-Para la visualización y análisis estadístico de los resultados, se utiliza un último script en R llamado chipipe.R que realiza las siguientes acciones: 
+### Biological Parameters
 
-Carga de Parámetros. 
+**universe_chromosomes**  
+Chromosome ID(s) used as the genetic universe for GO and KEGG enrichment analysis.  
+Multiple chromosomes should be separated by commas (no spaces).  
+To use all chromosomes, write:
+```
+all
+```
+Example:
+```
+1
+```
 
-Definición de Regiones Promotoras. 
+**type_of_peak**  
+Defines the expected peak type:
+- `1` → Narrow peaks (e.g. transcription factor binding)
+- `2` → Broad peaks (e.g. histone modifications)
 
-Cálculo de Distribución de Picos a lo Largo del Genoma. 
+**single_or_paired**  
+Defines read type:
+- `1` → Single-end
+- `2` → Paired-end
 
-Anotación de Picos según Tipos de Regiones de ADN a las que se Unen. 
+---
 
-Almacenamiento de Picos que se Unen a Regiones Adecuadas. 
+### TSS Region Definition
 
-Listado de Genes Afectados por el Factor de Transcripción o la Modificación de Histonas (Reguloma). 
+**tss_upstream**  
+Number of bases upstream of the transcription start site  
+Example:
+```
+1000
+```
 
-Enriquecimiento de Términos GO. 
+**tss_downstream**  
+Number of bases downstream of the transcription start site  
+Example:
+```
+1000
+```
 
-Enriquecimiento de Términos KEGG. 
+This defines a TSS window of:
+```
+-1000 bp to +1000 bp
+```
 
-ChipIpe define el reguloma de manera diferente para picos estrechos y anchos. Para los picos estrechos, el análisis se enfoca en genes en los que el factor de transcripción se une al promotor. En cambio, para los picos anchos, se centra en genes en los que la modificación se une al promotor, intrones, exones o UTRs. Si el usuario desea considerar diferentes regiones, la personalización del script chipipe.R es posible. Además, este script se puede adaptar para utilizarlo con otros organismos distintos a Arabidopsis, simplemente modificando el archivo txdb y los organismos empleados para el enriquecimiento de términos GO y KEGG. 
+---
 
-En cuanto a la salida, ChipIpe crea un directorio que contiene subdirectorios y archivos esenciales para un análisis detallado de los resultados: 
+## Pipeline Workflow
 
-genome: Contiene el genoma de referencia utilizado para el análisis y su índice. 
+### Main Steps (chipipe.sh)
 
-annotation: Almacena la anotación de referencia empleada para el análisis. 
+1. Load parameter file  
+2. Create working directory structure  
+3. Build reference genome index  
+4. Process each biological replicate  
 
-samples: Incluye un directorio para cada réplica, dividido en chip, input y replica_results. 
+---
 
-chip e input: Contienen archivos BAM ordenados específicos para cada muestra y análisis de calidad con la función FastQC. 
+## Sample Processing (sample_proc.sh)
 
-replica_results: Contiene archivos de picos generados por MACS2 para la réplica. Se destaca que, si solo se utiliza una réplica, el archivo narrowPeak o broadPeak se traslada al archivo de resultados y no se encuentra en este directorio. 
+For each replicate, the pipeline performs:
 
-results: Contiene todos los resultados del análisis. Incluye: 
+- Parameter loading  
+- Quality control (FastQC)  
+- Genome alignment  
+- SAM to BAM conversion  
+- BAM sorting and indexing  
+- Peak calling using MACS2  
 
-Ficheros de Picos Fusionados de las Réplicas: Generados iterativamente, con n-1 ficheros para n réplicas. En caso de errores en alguna réplica, como se indica en la salida FastQC o en las estadísticas de alineación Bowtie2, simplemente eliminando los archivos fusionados pertinentes y utilizando Bedtools para intersectar el archivo fusionado anterior con los archivos de picos del resto de las réplicas, se puede ejecutar el script R. Si no se detectan errores, el análisis se realiza con el último archivo fusionado (número más alto). 
+---
 
-Motivos Detectados por HOMER: Se encuentran en este directorio. 
+## Replicate Integration and Motif Analysis (peak_call.sh)
+
+After all replicates are processed:
+
+- Peaks are intersected across replicates using Bedtools  
+- Motif discovery is performed using HOMER  
+- HOMER parameters can be customized by the user  
+
+---
+
+## Statistical and Functional Analysis (chipipe.R)
+
+This R script performs downstream biological interpretation:
+
+- Parameter loading  
+- Definition of promoter regions  
+- Peak distribution analysis across the genome  
+- Annotation of peaks by genomic region (promoter, exon, intron, UTR)  
+- Identification of regulated genes (regulome)  
+- GO term enrichment analysis  
+- KEGG pathway enrichment analysis  
+
+---
+
+## Regulome Definition
+
+ChipIpe defines the regulome differently depending on peak type:
+
+**Narrow peaks (Type 1):**  
+Genes are considered regulated if peaks are found in promoter regions.
+
+**Broad peaks (Type 2):**  
+Genes are considered regulated if peaks are found in promoters, exons, introns, or UTR regions.
+
+This behavior can be customized by editing `chipipe.R`.
+
+---
+
+## Output Structure
+
+### genome/
+Contains:
+- Reference genome  
+- Genome index files  
+
+### annotation/
+Contains:
+- Reference genome annotation files  
+
+### samples/
+Contains one folder per replicate:
+- `chip/` → BAM files and FastQC reports for ChIP samples  
+- `input/` → BAM files and FastQC reports for Input samples  
+- `replica_results/` → MACS2 peak files  
+
+If only one replicate is used, the peak file is moved directly to the results directory.
+
+---
+
+### results/
+Contains:
+- Merged peak files across replicates  
+- HOMER motif discovery output  
+- Functional enrichment results  
+
+If a replicate fails quality or alignment thresholds, merged peak files can be regenerated manually using Bedtools and the R script can be rerun using the corrected peak set.
+
+---
+
+## Adaptability
+
+Although designed for *Arabidopsis thaliana*, ChipIpe can be adapted to other organisms by modifying:
+- The reference genome and annotation files  
+- The TxDb object in `chipipe.R`  
+- The GO and KEGG organism databases  
+
+---
+
+## License
+
+This project is intended for academic and research use.
